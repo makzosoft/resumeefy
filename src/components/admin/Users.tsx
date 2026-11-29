@@ -21,17 +21,23 @@ export default function Users() {
 
   return (
     <div>
-      <input className="input" placeholder="Search by name or email" value={q} onChange={(e) => setQ(e.target.value)} />
-      {note && <div className="card p-4 mt-4 text-sm font-bold">{note}</div>}
-      <div className="card p-5 mt-4">
-        <div className="text-xs text-[var(--ink-soft)] mb-3">{data ? `${data.users.length} shown of ${data.total} users` : "Loading…"}</div>
-        <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-[var(--ink-soft)]"><th className="py-2 pr-4">User</th><th className="py-2">Joined</th><th className="py-2">Credits</th><th className="py-2">Assessments</th><th className="py-2">Purchases</th><th className="py-2" /></tr></thead>
-          <tbody>{data?.users.map((u) => (
-            <tr key={u.id} className="border-t border-[var(--line)]"><td className="py-3 pr-4"><b>{u.name || "No name"}</b>{u.role === "admin" && <span className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--blue)] text-white">admin</span>}<div className="text-xs text-[var(--ink-soft)]">{u.email}</div></td>
-              <td className="py-3">{ago(u.created_at)}</td><td className="py-3">{u.balance}</td><td className="py-3">{u.assessments}</td><td className="py-3">{u.purchases}</td>
-              <td className="py-3 text-right"><button className="text-[var(--blue)] font-bold text-xs" onClick={() => grant(u)}>Add credits</button></td></tr>))}
-            {data && !data.users.length && <tr><td colSpan={6} className="py-4 text-[var(--ink-soft)]">No users match.</td></tr>}</tbody></table></div>
-      </div>
+      <input className="input" placeholder="Search by name or email" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 460 }} />
+      {note && <div className="ad-note">{note}</div>}
+      <section className="card ad-panel" style={{ marginTop: 16 }}>
+        <p className="sub" style={{ marginTop: 0 }}>{data ? `${data.users.length} shown of ${data.total} users` : "Loading…"}</p>
+        <div style={{ overflowX: "auto", marginTop: 10 }}>
+          <table style={{ width: "100%", fontSize: 14 }}>
+            <thead><tr style={{ textAlign: "left", fontSize: 12, color: "var(--ad-mute)" }}><th style={{ padding: "8px 12px 8px 0" }}>User</th><th>Joined</th><th>Credits</th><th>Assessments</th><th>Purchases</th><th /></tr></thead>
+            <tbody>{data?.users.map((u) => (
+              <tr key={u.id} style={{ borderTop: "1px solid var(--ad-line)" }}>
+                <td style={{ padding: "12px 12px 12px 0" }}><div className="ad-uname"><span className="ad-msg-av" style={{ width: 36, height: 36 }}>{(u.name || u.email || "?")[0].toUpperCase()}</span><div><b>{u.name || "No name"}</b>{u.role === "admin" && <span className="ad-chip" style={{ marginLeft: 8 }}>admin</span>}<div style={{ fontSize: 12, color: "var(--ad-mute)" }}>{u.email}</div></div></div></td>
+                <td>{ago(u.created_at)}</td><td><b>{u.balance}</b></td><td>{u.assessments}</td><td>{u.purchases}</td>
+                <td style={{ textAlign: "right" }}><button className="ad-pill" onClick={() => grant(u)}>Add credits</button></td>
+              </tr>))}
+              {data && !data.users.length && <tr><td colSpan={6} style={{ padding: 16, color: "var(--ad-mute)" }}>No users match.</td></tr>}</tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

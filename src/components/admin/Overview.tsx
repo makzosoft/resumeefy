@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import { Bars, Columns, Funnel, Kpi, Trend, fmtN, money, ago } from "./charts";
+import { AdIcon } from "@/components/admin/AdminShell";
+import { AreaChart, Bars, Columns, Delta, Funnel, Spark, ago, fmtN, money } from "./charts";
 
 type D = {
   range: { label: string; bucket: string; from: string | null; to: string };
@@ -10,12 +11,24 @@ type D = {
   series: { labels: string[]; signups: number[]; active: number[]; assessments: number[]; purchases: number[] };
   hours: number[]; weekdays: number[]; funnel: { name: string; count: number }[]; topEvents: { name: string; count: number }[]; topTools: { name: string; count: number }[];
   recent: { amount: number; currency: string; credits: number; at: string }[]; insights: { tone: string; text: string }[];
+  alerts: { messages: number; partners: number; payouts: number; hiring: number };
 };
 const RANGES: [string, string][] = [["today", "Today"], ["7d", "7 days"], ["30d", "30 days"], ["90d", "90 days"], ["all", "All time"]];
 type MKey = "signups" | "active" | "assessments" | "purchases";
-const METRICS: [MKey, string][] = [["signups", "Signups"], ["active", "Active events"], ["assessments", "Assessments"], ["purchases", "Purchases"]];
+const METRICS: [MKey, string][] = [["signups", "Signups"], ["active", "Activity"], ["assessments", "Assessments"], ["purchases", "Purchases"]];
 const HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12}${h < 12 ? "a" : "p"}`);
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function Kpi({ icon, label, value, sub, v, p, spark }: { icon: string; label: string; value: string; sub?: string; v?: number; p?: number; spark?: number[] }) {
+  return (
+    <div className="card ad-kpi">
+      <div className="ad-kpi-top"><span className="ad-kpi-ico"><AdIcon name={icon} /></span>{label}</div>
+      <b>{value}{v !== undefined && <Delta v={v} p={p} />}</b>
+      {sub && <small>{sub}</small>}
+      {spark && <Spark values={spark} />}
+    </div>
+  );
+}
 
 export default function Overview() {
   const [range, setRange] = useState("7d");
@@ -31,46 +44,64 @@ export default function Overview() {
     return () => { live = false; };
   }, [range]);
 
-  const pill = (on: boolean) => `px-3 py-2 rounded-full text-xs font-bold border ${on ? "bg-[var(--blue)] text-white border-[var(--blue)]" : "border-[var(--line)]"}`;
-  if (error) return <div className="card p-6 text-[var(--coral)]">{error}</div>;
-  if (!d) return <div className="card p-6">Loading the numbers…</div>;
+  if (error) return <div className="card ad-panel" style={{ color: "var(--ad-bad)" }}>{error}</div>;
+  if (!d) return <div className="card ad-panel">Loading the numbers…</div>;
   const total = d.series[metric].reduce((a, b) => a + b, 0);
+  const cmp = range === "all";
+  const attn: { n: number; t: string; href: string }[] = [
+    { n: d.alerts.messages, t: "New contact messages", href: "/admin?tab=messages" },
+    { n: d.alerts.partners, t: "Partners waiting for approval", href: "/admin/partners" },
+    { n: d.alerts.payouts, t: "Payout requests", href: "/admin?tab=partners" },
+    { n: d.alerts.hiring, t: "Hiring applications to review", href: "/admin/partners" },
+  ].filter((x) => x.n > 0);
 
   return (
-    <div className={busy ? "opacity-60" : ""}>
-      <div className="flex flex-wrap gap-2">{RANGES.map(([k, l]) => <button key={k} className={pill(range === k)} onClick={() => setRange(k)}>{l}</button>)}</div>
-      <p className="text-xs text-[var(--ink-soft)] mt-2">{d.range.label} · {d.range.from || "start"} to {d.range.to} · compared with the period before it</p>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-5">
-        <Kpi label="New signups" value={fmtN(d.kpis.signups.v)} v={d.kpis.signups.v} p={range === "all" ? undefined : d.kpis.signups.p} sub={`${fmtN(d.totals.users)} users overall`} />
-        <Kpi label="Active users" value={fmtN(d.kpis.active.v)} v={d.kpis.active.v} p={range === "all" ? undefined : d.kpis.active.p} />
-        <Kpi label="Assessments" value={fmtN(d.kpis.assessments.v)} v={d.kpis.assessments.v} p={range === "all" ? undefined : d.kpis.assessments.p} sub={d.kpis.avgScore ? `Average score ${d.kpis.avgScore}` : undefined} />
-        <Kpi label="Credit revenue" value={money(d.kpis.revenue)} sub={range === "all" ? undefined : `Before: ${money(d.kpis.revenuePrev)}`} />
-        <Kpi label="Paying users" value={fmtN(d.kpis.buyers.v)} v={d.kpis.buyers.v} p={range === "all" ? undefined : d.kpis.buyers.p} />
-        <Kpi label="Leads captured" value={fmtN(d.kpis.leads.v)} />
+    <div style={{ opacity: busy ? 0.6 : 1, transition: "opacity .2s" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        {RANGES.map(([k, l]) => <button key={k} className={`ad-pill${range === k ? " on" : ""}`} onClick={() => setRange(k)}>{l}</button>)}
+        <span style={{ marginLeft: "auto", fontSize: 12.5, color: "var(--ad-mute)" }}>{d.range.from || "start"} to {d.range.to}{cmp ? "" : ", compared with the period before"}</span>
       </div>
 
-      <div className="card p-6 mt-5">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-bold text-sm">Trend</h2>
-          <div className="flex flex-wrap gap-2">{METRICS.map(([k, l]) => <button key={k} className={pill(metric === k)} onClick={() => setMetric(k)}>{l}</button>)}</div></div>
-        <div className="mt-4"><Trend labels={d.series.labels} values={d.series[metric]} /></div>
-        <p className="text-xs text-[var(--ink-soft)] mt-2">{fmtN(total)} in this period, by {d.range.bucket}.</p>
+      <div className="ad-kpis">
+        <Kpi icon="users" label="New signups" value={fmtN(d.kpis.signups.v)} v={d.kpis.signups.v} p={cmp ? undefined : d.kpis.signups.p} sub={`${fmtN(d.totals.users)} users overall`} spark={d.series.signups} />
+        <Kpi icon="growth" label="Active users" value={fmtN(d.kpis.active.v)} v={d.kpis.active.v} p={cmp ? undefined : d.kpis.active.p} spark={d.series.active} />
+        <Kpi icon="blog" label="Assessments" value={fmtN(d.kpis.assessments.v)} v={d.kpis.assessments.v} p={cmp ? undefined : d.kpis.assessments.p} sub={d.kpis.avgScore ? `Average score ${d.kpis.avgScore}` : undefined} spark={d.series.assessments} />
+        <Kpi icon="partner" label="Credit revenue" value={money(d.kpis.revenue)} sub={cmp ? undefined : `Before: ${money(d.kpis.revenuePrev)}`} spark={d.series.purchases} />
+        <Kpi icon="hire" label="Paying users" value={fmtN(d.kpis.buyers.v)} v={d.kpis.buyers.v} p={cmp ? undefined : d.kpis.buyers.p} />
+        <Kpi icon="mail" label="Leads captured" value={fmtN(d.kpis.leads.v)} />
       </div>
 
-      <div className="card p-6 mt-5">
-        <h2 className="font-bold text-sm mb-3">What the numbers suggest</h2>
-        <ul className="space-y-2">{d.insights.map((i, k) => <li key={k} className="text-sm flex gap-2"><span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${i.tone === "good" ? "bg-[#12a77b]" : i.tone === "warn" ? "bg-[var(--coral)]" : "bg-[var(--blue)]"}`} />{i.text}</li>)}</ul>
-        <p className="text-xs text-[var(--ink-soft)] mt-3">Automatic observations, not proof of cause. Use them as prompts for what to look at.</p>
+      <div className="ad-two">
+        <section className="card ad-panel">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "space-between", alignItems: "center" }}>
+            <div><h2>Trend</h2><p className="sub">{fmtN(total)} in this period, by {d.range.bucket}</p></div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{METRICS.map(([k, l]) => <button key={k} className={`ad-pill${metric === k ? " on" : ""}`} onClick={() => setMetric(k)}>{l}</button>)}</div>
+          </div>
+          <AreaChart labels={d.series.labels} values={d.series[metric]} />
+        </section>
+        <div className="ad-grid">
+          <section className="card ad-panel">
+            <h2>Needs your attention</h2>
+            <div className="ad-attn">
+              {attn.length ? attn.map((a) => <a key={a.t} href={a.href}><i>{a.n}</i>{a.t}</a>) : <div className="ok">✓ All clear. Nothing is waiting on you.</div>}
+            </div>
+          </section>
+          <section className="card ad-panel">
+            <h2>What the numbers suggest</h2>
+            <ul className="ad-ins" style={{ padding: 0, margin: "12px 0 0" }}>{d.insights.map((i, k) => <li key={k} className={i.tone}>{i.text}</li>)}</ul>
+          </section>
+        </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-5 mt-5">
-        <div className="card p-6"><h2 className="font-bold text-sm mb-3">When users are active (hour, Lagos time)</h2><Columns values={d.hours} labels={HOURS} /></div>
-        <div className="card p-6"><h2 className="font-bold text-sm mb-3">Busiest days</h2><Columns values={d.weekdays} labels={DAYS} /></div>
-        <div className="card p-6"><h2 className="font-bold text-sm mb-3">Funnel</h2><Funnel steps={d.funnel} /></div>
-        <div className="card p-6"><h2 className="font-bold text-sm mb-3">Most used paid features</h2><Bars data={d.topTools} empty="No credits spent in this period." /></div>
-        <div className="card p-6"><h2 className="font-bold text-sm mb-3">All activity</h2><Bars data={d.topEvents} /></div>
-        <div className="card p-6"><h2 className="font-bold text-sm mb-3">Recent credit purchases</h2>
-          {d.recent.length ? <div className="space-y-2">{d.recent.map((r, i) => <div key={i} className="flex justify-between text-sm border-b border-[var(--line)] pb-2"><span>{r.currency} {r.amount.toLocaleString()}</span><span className="text-[var(--ink-soft)]">{r.credits} credits · {ago(r.at)}</span></div>)}</div> : <p className="text-sm text-[var(--ink-soft)]">No purchases yet.</p>}</div>
+      <div className="ad-two even">
+        <section className="card ad-panel"><h2>When users are active</h2><p className="sub">By hour, Lagos time</p><Columns values={d.hours} labels={HOURS} /></section>
+        <section className="card ad-panel"><h2>Busiest days</h2><p className="sub">Activity by weekday</p><Columns values={d.weekdays} labels={DAYS} /></section>
+        <section className="card ad-panel"><h2>Funnel</h2><p className="sub">Signup to purchase</p><Funnel steps={d.funnel} /></section>
+        <section className="card ad-panel"><h2>Most used paid features</h2><p className="sub">Credits spent in this period</p><Bars data={d.topTools} empty="No credits spent in this period." /></section>
+        <section className="card ad-panel"><h2>All activity</h2><p className="sub">Events by type</p><Bars data={d.topEvents} /></section>
+        <section className="card ad-panel"><h2>Recent credit purchases</h2>
+          <div className="ad-list">{d.recent.length ? d.recent.map((r, i) => <div key={i}><b>{r.currency} {r.amount.toLocaleString()}</b><span>{r.credits} credits · {ago(r.at)}</span></div>) : <p style={{ color: "var(--ad-mute)", fontSize: 13.5 }}>No purchases yet.</p>}</div>
+        </section>
       </div>
     </div>
   );
