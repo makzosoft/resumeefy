@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { api, CurrentUser } from "@/lib/client";
+import { api } from "@/lib/client";
+import AdminShell from "@/components/admin/AdminShell";
 
 type Partner = { id: string; full_name: string; email: string; phone: string; status: string; code: string; created_at: string; last_login: string | null; last_click: string | null; inactivity_warned_at: string | null; total_clicks: number; total_signups: number; total_sales: number };
 type Job = { id: string; slug: string; title: string; description: string; commission_pct: number; open: boolean; apply_duration_h: number | null; research_duration_h: number | null; apply_deadline: string | null; research_deadline: string | null; auto_email: boolean; auto_approve: boolean; group_url: string };
@@ -13,16 +14,13 @@ type Form = { id: string; title: string; description: string; commission_pct: nu
 const blank: Form = { id: "", title: "", description: "", commission_pct: 40, apply_duration_h: 72, research_duration_h: 48, group_url: "", auto_email: true, auto_approve: false, open: true };
 
 export default function AdminPartnersPage() {
-  const [user, setUser] = useState<CurrentUser>(null);
-  const [loaded, setLoaded] = useState(false);
   const [data, setData] = useState<Data | null>(null);
   const [note, setNote] = useState("");
   const [form, setForm] = useState<Form | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
   const load = useCallback(() => api<Data>("/api/admin/partners").then(setData).catch((e) => setNote(e.message)), []);
-  useEffect(() => { api<{ user: CurrentUser }>("/api/auth").then((r) => setUser(r.user)).finally(() => setLoaded(true)); }, []);
-  useEffect(() => { if (user?.role === "admin") load(); }, [user, load]);
+  useEffect(() => { load(); }, [load]);
 
   async function post(body: Record<string, unknown>, after?: () => void) {
     setNote("");
@@ -30,18 +28,14 @@ export default function AdminPartnersPage() {
     catch (e) { setNote((e as Error).message); }
   }
 
-  if (!loaded) return <div className="max-w-2xl mx-auto px-6 py-20 text-center">Checking your session…</div>;
-  if (!user || user.role !== "admin") return <div className="max-w-2xl mx-auto px-6 py-20 text-center">This page is for admins only.</div>;
-  if (!data) return <div className="max-w-2xl mx-auto px-6 py-20 text-center">{note || "Loading…"}</div>;
+  if (!data) return <AdminShell active="hiring" title="Hiring and approvals"><div className="card ad-panel">{note || "Loading…"}</div></AdminShell>;
 
   const pending = data.partners.filter((p) => p.status === "pending");
   const link = (j: Job) => `${data.site || window.location.origin}/hire/${j.slug}`;
   const btn = "text-[var(--blue)] font-bold text-xs mr-3";
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-14">
-      <h1 className="font-display text-3xl font-semibold">Partners and hiring</h1>
-      <p className="text-[var(--ink-soft)] mt-2">Approve partners, see what they do, and run hiring rounds. <a href="/admin" className="text-[var(--blue)] font-bold">Back to admin</a></p>
+    <AdminShell active="hiring" title="Hiring and approvals" subtitle="Approve partners, see what they do and run hiring rounds">
       {note && <div className="card p-4 mt-5 text-sm font-bold">{note}</div>}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
@@ -128,6 +122,6 @@ export default function AdminPartnersPage() {
 
         {data.events.length > 0 && <div className="mt-6"><h3 className="font-bold text-xs mb-2">Hiring log</h3><div className="space-y-1 max-h-48 overflow-y-auto">{data.events.slice(0, 40).map((e) => <div key={e.id} className="text-xs text-[var(--ink-soft)]">{ago(e.created_at)} · {e.text}</div>)}</div></div>}
       </div>
-    </div>
+    </AdminShell>
   );
 }
