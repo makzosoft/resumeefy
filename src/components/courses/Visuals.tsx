@@ -1,0 +1,78 @@
+"use client";
+import type { Loc, Visual } from "@/lib/courses-content/types";
+
+export type Region = "ng" | "gl";
+export const loc = (v: Loc | undefined, r: Region): string => (v === undefined ? "" : typeof v === "string" ? v : v[r]);
+
+function Scan() {
+  return (
+    <div className="sv-scan" aria-label="A resume with the spots a recruiter reads first highlighted">
+      <div className="sv-scan-page">
+        <div className="hot"><b>Your name and title</b></div>
+        <div className="line w60" /><div className="line w40" />
+        <div className="hot"><b>Latest job title</b><span>and dates</span></div>
+        <div className="line w90" /><div className="line w80" /><div className="line w70" />
+        <div className="hot"><b>Where you worked before</b></div>
+        <div className="line w85" /><div className="line w55" />
+      </div>
+      <div className="sv-scan-note"><span className="dot" /> The gold boxes are what gets read in six seconds.</div>
+    </div>
+  );
+}
+
+export default function VisualView({ v, region }: { v: Visual; region: Region }) {
+  switch (v.type) {
+    case "scan": return <Scan />;
+    case "roadmap":
+      return (
+        <ol className="sv-roadmap">
+          {v.stops.map((s, i) => <li key={s.label} style={{ ["--i" as string]: i }}><span className="n">{i + 1}</span><div><b>{s.label}</b>{s.sub && <small>{s.sub}</small>}</div></li>)}
+        </ol>
+      );
+    case "flow":
+      return (
+        <div className="sv-flow">
+          {v.steps.map((s, i) => (
+            <div key={i} className="sv-flow-item" style={{ ["--i" as string]: i }}>
+              <div className="sv-box">{loc(s, region)}</div>
+              {i < v.steps.length - 1 && <span className="sv-arrow" aria-hidden="true">›</span>}
+            </div>
+          ))}
+        </div>
+      );
+    case "beforeAfter":
+      return (
+        <div className="sv-ba">
+          <div className="sv-card bad"><small>{v.labels?.[0] || "Before"}</small><p>{loc(v.before, region)}</p></div>
+          <span className="sv-arrow big" aria-hidden="true">›</span>
+          <div className="sv-card good"><small>{v.labels?.[1] || "After"}</small><p>{loc(v.after, region)}</p></div>
+        </div>
+      );
+    case "compare":
+      return (
+        <div className="sv-compare">
+          {v.items.map((it, i) => (
+            <div key={i} className={`sv-card ${it.tone || ""}`} style={{ ["--i" as string]: i }}>
+              {it.tag && <em>{it.tag}</em>}
+              <b>{loc(it.title, region)}</b>
+              <ul>{it.points.map((p, k) => <li key={k}>{loc(p, region)}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      );
+    case "myths":
+      return (
+        <div className="sv-myths">
+          {v.items.map((it, i) => (
+            <div key={i} className="sv-myth" style={{ ["--i" as string]: i }}>
+              <div className="m"><small>Myth</small>{loc(it.myth, region)}</div>
+              <span className="sv-arrow" aria-hidden="true">›</span>
+              <div className="t"><small>Truth</small>{loc(it.truth, region)}</div>
+            </div>
+          ))}
+        </div>
+      );
+    case "stat":
+      return <div className="sv-stat"><b>{v.value}</b><span>{loc(v.label, region)}</span></div>;
+  }
+}

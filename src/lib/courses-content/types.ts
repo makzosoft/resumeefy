@@ -16,6 +16,10 @@ export type Lesson = {
   body?: string[];
   tryThis?: string;
   quiz: Quiz;
+  /** New slide format. When present the lesson is taught as a short slide deck. */
+  module?: string;
+  slides?: Slide[];
+  checks?: LessonCheck[];
 };
 
 export type CuratedCourse = {
@@ -29,3 +33,27 @@ export type CuratedCourse = {
   outcomes: string[];
   lessons: Lesson[];
 };
+
+
+// ---- Slide lessons (the new format) ----
+// Text can differ by where the learner is: Nigeria (ng) or everywhere else (gl).
+export type Loc = string | { ng: string; gl: string };
+
+export type Visual =
+  | { type: "scan" }
+  | { type: "roadmap"; stops: { label: string; sub?: string }[] }
+  | { type: "flow"; steps: Loc[] }
+  | { type: "beforeAfter"; before: Loc; after: Loc; labels?: [string, string] }
+  | { type: "compare"; items: { title: Loc; tag?: string; tone?: "good" | "ok" | "warn"; points: Loc[] }[] }
+  | { type: "myths"; items: { myth: Loc; truth: Loc }[] }
+  | { type: "stat"; value: string; label: Loc };
+
+export type Slide =
+  | { kind: "hook"; title: Loc; sub?: Loc }
+  | { kind: "idea"; title: Loc; visual: Visual; caption?: Loc }
+  | { kind: "points"; title: Loc; points: Loc[] }
+  | { kind: "example"; title: Loc; visual: Visual; caption?: Loc }
+  | { kind: "try"; title: Loc; task: Loc; minutes: number }
+  | { kind: "takeaway"; line: Loc };
+
+export type LessonCheck = { question: Loc; options: Loc[]; correct: number; explain: Loc };

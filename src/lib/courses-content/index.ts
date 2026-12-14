@@ -21,6 +21,7 @@ export { INSTRUCTORS } from "./instructors";
 export type { Quiz, Lesson, CuratedCourse } from "./types";
 
 import type { CuratedCourse } from "./types";
+import { PILOT_SLIDES } from "./pilot-slides";
 import { careerReadinessJobSearchMastery } from "./career-readiness-job-search-mastery";
 import { publicSpeakingMastery } from "./public-speaking-mastery";
 import { digitalMarketingMastery } from "./digital-marketing-mastery";
@@ -32,7 +33,7 @@ import { aiIllustratedBookDesign } from "./ai-illustrated-book-design";
 import { introductionToProgramming } from "./introduction-to-programming";
 import { spreadsheetsWithExcel } from "./spreadsheets-with-excel";
 
-export const CURATED_COURSES: CuratedCourse[] = [
+const RAW_COURSES: CuratedCourse[] = [
   careerReadinessJobSearchMastery,
   publicSpeakingMastery,
   digitalMarketingMastery,
@@ -44,6 +45,12 @@ export const CURATED_COURSES: CuratedCourse[] = [
   introductionToProgramming,
   spreadsheetsWithExcel,
 ];
+
+// Lessons that have been rebuilt as slides get their slide data attached here.
+export const CURATED_COURSES: CuratedCourse[] = RAW_COURSES.map((c) => ({
+  ...c,
+  lessons: c.lessons.map((l) => (PILOT_SLIDES[`${c.slug}/${l.id}`] ? { ...l, ...PILOT_SLIDES[`${c.slug}/${l.id}`] } : l)),
+}));
 
 export function getCourseBySlug(slug: string): CuratedCourse | undefined {
   return CURATED_COURSES.find((c) => c.slug === slug);
