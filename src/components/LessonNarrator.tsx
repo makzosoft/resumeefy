@@ -2,21 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { TalkingInstructorAvatar } from "@/components/TalkingInstructorAvatar";
 import { LESSON_ILLUSTRATIONS } from "@/components/LessonIllustrations";
+import { NARRATOR, pickNarratorVoice } from "@/lib/narrator";
 
 type VoiceProfile = { pitch: number; rate: number; preferGender: "male" | "female" };
-
-function pickVoice(profile: VoiceProfile): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return undefined;
-  const english = voices.filter((v) => v.lang.startsWith("en"));
-  const pool = english.length ? english : voices;
-  // Best-effort gender match from voice name hints — browsers don't expose
-  // a real gender field, so this is a heuristic, not a guarantee.
-  const femaleHints = /female|zira|samantha|victoria|susan|karen|moira|tessa|fiona/i;
-  const maleHints = /male|david|daniel|alex|fred|george|mark|thomas/i;
-  const hints = profile.preferGender === "female" ? femaleHints : maleHints;
-  return pool.find((v) => hints.test(v.name)) || pool[0];
-}
 
 function splitIntoWords(text: string): { word: string; start: number }[] {
   const out: { word: string; start: number }[] = [];
@@ -108,10 +96,11 @@ export function LessonNarrator({
       return;
     }
     const utter = new SpeechSynthesisUtterance(flatParagraphs[index]);
-    utter.pitch = voiceProfile.pitch;
-    utter.rate = voiceProfile.rate;
-    const voice = pickVoice(voiceProfile);
-    if (voice) utter.voice = voice;
+    // One voice for every lesson: the most natural English voice on the device, at a calm fixed pace.
+    utter.pitch = NARRATOR.pitch;
+    utter.rate = NARRATOR.rate;
+    const voice = pickNarratorVoice();
+    if (voice) { utter.voice = voice; utter.lang = voice.lang; }
     utter.onboundary = (e) => {
       if (e.name === "word" || e.name === undefined) setActiveWordStart(e.charIndex);
     };
