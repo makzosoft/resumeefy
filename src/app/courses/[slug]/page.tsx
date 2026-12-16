@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Fragment } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { api, track, CurrentUser } from "@/lib/client";
@@ -11,6 +11,7 @@ import { FixThisResumeGame } from "@/components/FixThisResumeGame";
 import { TailorItGame } from "@/components/TailorItGame";
 import { CreditCoin } from "@/components/CreditCoin";
 import { CREDIT_COSTS } from "@/lib/credit-costs";
+import SlidePlayer from "@/components/courses/SlidePlayer";
 
 // Lessons with a dedicated hands-on practice component instead of the generic interview-simulator nudge.
 const LESSON_PRACTICE_GAMES: Record<string, () => JSX.Element> = {
@@ -177,18 +178,28 @@ export default function CourseViewer() {
         </div>
       </div>
 
-      <div className="course-progress-bar mt-6">
-        <div style={{ width: `${(completedCount / course.lessons.length) * 100}%` }} />
+      <div className="cdash mt-6">
+        <div className="cdash-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><circle className="t" cx="50" cy="50" r="40" /><circle className="p" cx="50" cy="50" r="40" strokeDasharray={2 * Math.PI * 40} strokeDashoffset={2 * Math.PI * 40 * (1 - completedCount / course.lessons.length)} /></svg>
+          <span>{Math.round((completedCount / course.lessons.length) * 100)}%</span>
+        </div>
+        <div className="cdash-text">
+          <b>{completedCount} of {course.lessons.length} lessons complete</b>
+          <span>{course.lessons.findIndex((l) => !progress[l.id]) >= 0 ? `Next: ${course.lessons[course.lessons.findIndex((l) => !progress[l.id])].title}` : "All lessons complete"}</span>
+        </div>
+        {course.lessons.findIndex((l) => !progress[l.id]) >= 0 && (
+          <button className="btn btn-primary" onClick={() => setActiveLesson(course.lessons.findIndex((l) => !progress[l.id]))}>
+            {completedCount ? "Continue" : "Start"}
+          </button>
+        )}
       </div>
-      <p className="text-xs text-[var(--ink-soft)] mt-2">
-        {completedCount} of {course.lessons.length} lessons complete
-      </p>
 
       <div className="course-grid mt-6">
         <aside className="course-lesson-nav">
           {course.lessons.map((l, i) => (
+            <Fragment key={l.id}>
+            {l.module && l.module !== course.lessons[i - 1]?.module && <div className="lesson-module">{l.module}</div>}
             <button
-              key={l.id}
               className={`course-lesson-nav-item ${i === activeLesson ? "active" : ""} ${progress[l.id] ? "done" : ""}`}
               onClick={() => setActiveLesson(i)}
             >
@@ -198,6 +209,7 @@ export default function CourseViewer() {
                 <small>{isLocked(i) ? `${CREDIT_COSTS.course_lesson} credits` : `${l.minutes} min`}</small>
               </span>
             </button>
+            </Fragment>
           ))}
         </aside>
 
@@ -213,6 +225,11 @@ export default function CourseViewer() {
               {unlocking ? "Unlocking…" : user ? `Unlock for ${CREDIT_COSTS.course_lesson} credits` : "Sign up to unlock"}
             </button>
           </article>
+        ) : lesson.slides && lesson.slides.length ? (
+        <article className="p-0 lesson-content">
+          <h2 className="font-display text-xl font-semibold mb-3">{lesson.title}</h2>
+          <SlidePlayer lesson={lesson} hasNext={activeLesson < course.lessons.length - 1} onFinish={() => markLessonComplete(lesson.id)} onNext={() => setActiveLesson(activeLesson + 1)} />
+        </article>
         ) : (
         <article className="card p-7 lesson-content">
           <h2 className="font-display text-2xl font-semibold">{lesson.title}</h2>
