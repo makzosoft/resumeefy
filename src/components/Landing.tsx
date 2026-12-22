@@ -288,25 +288,6 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="lp-sec lp-sim">
-        <div className="lp-wrap lp-sim-grid">
-          <div className="lp-video" data-reveal="left">
-            <video controls playsInline preload="metadata" poster="/brand/resumeefy-wordmark.png" aria-label="Resumeefy desktop simulation demonstration">
-              <source src="/media/desktop-simulation-demo.mp4" type="video/mp4" />
-            </video>
-          </div>
-          <div data-reveal="right">
-            <h2>Not just questions. Real work, simulated.</h2>
-            <p className="lead">Your assessment can put you inside a browser, inbox and spreadsheet workflow. Read the task, open each app yourself and complete the steps.</p>
-            <ol className="lp-list">
-              <li><b>1</b><div><strong>Read the brief</strong><span>Understand the outcome before you touch the tools.</span></div></li>
-              <li><b>2</b><div><strong>Open the right app</strong><span>Chrome, Mail and Sheets are clearly labelled.</span></div></li>
-              <li><b>3</b><div><strong>Finish the workflow</strong><span>Accuracy, judgement and time all count.</span></div></li>
-            </ol>
-          </div>
-        </div>
-      </section>
-
       <section className="lp-sec">
         <div className="lp-wrap">
           <div className="lp-head" data-reveal>
