@@ -46,7 +46,10 @@ export type Visual =
   | { type: "beforeAfter"; before: Loc; after: Loc; labels?: [string, string] }
   | { type: "compare"; items: { title: Loc; tag?: string; tone?: "good" | "ok" | "warn"; points: Loc[] }[] }
   | { type: "myths"; items: { myth: Loc; truth: Loc }[] }
-  | { type: "stat"; value: string; label: Loc };
+  | { type: "stat"; value: string; label: Loc }
+  | { type: "chat"; messages: { from: "them" | "you"; text: Loc; tone?: "good" | "bad" }[] }
+  | { type: "checklist"; title?: Loc; items: Loc[] }
+  | { type: "board"; columns: { title: string; cards: string[] }[] };
 
 export type Slide =
   | { kind: "hook"; title: Loc; sub?: Loc }

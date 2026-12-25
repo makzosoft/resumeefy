@@ -1,5 +1,6 @@
 "use client";
 import type { Loc, Visual } from "@/lib/courses-content/types";
+import "@/app/slides-extra.css";
 
 export type Region = "ng" | "gl";
 export const loc = (v: Loc | undefined, r: Region): string => (v === undefined ? "" : typeof v === "string" ? v : v[r]);
@@ -74,5 +75,31 @@ export default function VisualView({ v, region }: { v: Visual; region: Region })
       );
     case "stat":
       return <div className="sv-stat"><b>{v.value}</b><span>{loc(v.label, region)}</span></div>;
+    case "chat":
+      return (
+        <div className="sv-chat">
+          {v.messages.map((m, i) => (
+            <div key={i} className={`sv-msg ${m.from} ${m.tone || ""}`} style={{ ["--i" as string]: i }}><small>{m.from === "you" ? "You" : "Them"}</small>{loc(m.text, region)}</div>
+          ))}
+        </div>
+      );
+    case "checklist":
+      return (
+        <div className="sv-check">
+          {v.title && <b>{loc(v.title, region)}</b>}
+          <ul>{v.items.map((it, i) => <li key={i} style={{ ["--i" as string]: i }}><span aria-hidden="true">✓</span>{loc(it, region)}</li>)}</ul>
+        </div>
+      );
+    case "board":
+      return (
+        <div className="sv-board">
+          {v.columns.map((col, i) => (
+            <div key={col.title} className="sv-col" style={{ ["--i" as string]: i }}>
+              <small>{col.title}</small>
+              {col.cards.map((card) => <div key={card} className="sv-note">{card}</div>)}
+            </div>
+          ))}
+        </div>
+      );
   }
 }
