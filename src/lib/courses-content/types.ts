@@ -49,7 +49,9 @@ export type Visual =
   | { type: "stat"; value: string; label: Loc }
   | { type: "chat"; messages: { from: "them" | "you"; text: Loc; tone?: "good" | "bad" }[] }
   | { type: "checklist"; title?: Loc; items: Loc[] }
-  | { type: "board"; columns: { title: string; cards: string[] }[] };
+  | { type: "board"; columns: { title: string; cards: string[] }[] }
+  | { type: "code"; lines: string[] }
+  | { type: "sheet"; columns: Loc[]; rows: Loc[][]; formula?: string; highlight?: [number, number][] };
 
 export type Slide =
   | { kind: "hook"; title: Loc; sub?: Loc }

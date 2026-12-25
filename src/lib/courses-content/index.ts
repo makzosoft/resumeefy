@@ -23,6 +23,7 @@ export type { Quiz, Lesson, CuratedCourse } from "./types";
 import type { CuratedCourse } from "./types";
 import { PILOT_SLIDES } from "./pilot-slides";
 import { SLIDES_SERVICE_VA_AUTOMATION } from "./slides-service-va-automation";
+import { SLIDES_PROMPT_BOOK_CODE_EXCEL } from "./slides-prompt-book-code-excel";
 import { careerReadinessJobSearchMastery } from "./career-readiness-job-search-mastery";
 import { publicSpeakingMastery } from "./public-speaking-mastery";
 import { digitalMarketingMastery } from "./digital-marketing-mastery";
@@ -48,7 +49,7 @@ const RAW_COURSES: CuratedCourse[] = [
 ];
 
 // Lessons that have been rebuilt as slides get their slide data attached here, keyed by "course-slug/lesson-id".
-const SLIDE_DATA = { ...PILOT_SLIDES, ...SLIDES_SERVICE_VA_AUTOMATION };
+const SLIDE_DATA = { ...PILOT_SLIDES, ...SLIDES_SERVICE_VA_AUTOMATION, ...SLIDES_PROMPT_BOOK_CODE_EXCEL };
 
 export const CURATED_COURSES: CuratedCourse[] = RAW_COURSES.map((c) => ({
   ...c,

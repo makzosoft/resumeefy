@@ -101,5 +101,27 @@ export default function VisualView({ v, region }: { v: Visual; region: Region })
           ))}
         </div>
       );
+    case "code":
+      return (
+        <pre className="sv-code" aria-label="Example code">{v.lines.map((l, i) => <div key={i}><span className="no">{i + 1}</span><code>{l || " "}</code></div>)}</pre>
+      );
+    case "sheet":
+      return (
+        <div className="sv-sheet">
+          {v.formula && <div className="sv-formula"><i>fx</i>{v.formula}</div>}
+          <div className="sv-grid" style={{ gridTemplateColumns: `34px repeat(${v.columns.length}, minmax(0,1fr))` }}>
+            <span className="corner" />
+            {v.columns.map((_, i) => <span key={i} className="letter">{String.fromCharCode(65 + i)}</span>)}
+            <span className="rn">1</span>
+            {v.columns.map((c, i) => <span key={i} className="cell head">{loc(c, region)}</span>)}
+            {v.rows.map((r, ri) => (
+              <div key={ri} className="sv-row">
+                <span className="rn">{ri + 2}</span>
+                {r.map((cellText, ci) => <span key={ci} className={`cell${v.highlight?.some(([hr, hc]) => hr === ri && hc === ci) ? " hot" : ""}`}>{loc(cellText, region)}</span>)}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
   }
 }
