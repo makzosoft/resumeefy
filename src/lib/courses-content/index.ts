@@ -26,6 +26,7 @@ import { SLIDES_SERVICE_VA_AUTOMATION } from "./slides-service-va-automation";
 import { SLIDES_PROMPT_BOOK_CODE_EXCEL } from "./slides-prompt-book-code-excel";
 import { SLIDES_DIGITAL_MARKETING } from "./slides-digital-marketing";
 import { SLIDES_PUBLIC_SPEAKING } from "./slides-public-speaking";
+import { SLIDES_CAREER_READINESS } from "./slides-career-readiness";
 import { careerReadinessJobSearchMastery } from "./career-readiness-job-search-mastery";
 import { publicSpeakingMastery } from "./public-speaking-mastery";
 import { digitalMarketingMastery } from "./digital-marketing-mastery";
@@ -51,7 +52,7 @@ const RAW_COURSES: CuratedCourse[] = [
 ];
 
 // Lessons that have been rebuilt as slides get their slide data attached here, keyed by "course-slug/lesson-id".
-const SLIDE_DATA = { ...PILOT_SLIDES, ...SLIDES_SERVICE_VA_AUTOMATION, ...SLIDES_PROMPT_BOOK_CODE_EXCEL, ...SLIDES_DIGITAL_MARKETING, ...SLIDES_PUBLIC_SPEAKING };
+const SLIDE_DATA = { ...PILOT_SLIDES, ...SLIDES_CAREER_READINESS, ...SLIDES_SERVICE_VA_AUTOMATION, ...SLIDES_PROMPT_BOOK_CODE_EXCEL, ...SLIDES_DIGITAL_MARKETING, ...SLIDES_PUBLIC_SPEAKING };
 
 export const CURATED_COURSES: CuratedCourse[] = RAW_COURSES.map((c) => ({
   ...c,
