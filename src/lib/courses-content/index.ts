@@ -20,13 +20,14 @@ export type { Instructor } from "./instructors";
 export { INSTRUCTORS } from "./instructors";
 export type { Quiz, Lesson, CuratedCourse } from "./types";
 
-import type { CuratedCourse } from "./types";
+import type { CuratedCourse, Lesson } from "./types";
 import { PILOT_SLIDES } from "./pilot-slides";
 import { SLIDES_SERVICE_VA_AUTOMATION } from "./slides-service-va-automation";
 import { SLIDES_PROMPT_BOOK_CODE_EXCEL } from "./slides-prompt-book-code-excel";
 import { SLIDES_DIGITAL_MARKETING } from "./slides-digital-marketing";
 import { SLIDES_PUBLIC_SPEAKING } from "./slides-public-speaking";
 import { SLIDES_CAREER_READINESS } from "./slides-career-readiness";
+import { DIGITAL_MARKETING_EXTRA } from "./digital-marketing-extra";
 import { careerReadinessJobSearchMastery } from "./career-readiness-job-search-mastery";
 import { publicSpeakingMastery } from "./public-speaking-mastery";
 import { digitalMarketingMastery } from "./digital-marketing-mastery";
@@ -54,9 +55,15 @@ const RAW_COURSES: CuratedCourse[] = [
 // Lessons that have been rebuilt as slides get their slide data attached here, keyed by "course-slug/lesson-id".
 const SLIDE_DATA = { ...PILOT_SLIDES, ...SLIDES_CAREER_READINESS, ...SLIDES_SERVICE_VA_AUTOMATION, ...SLIDES_PROMPT_BOOK_CODE_EXCEL, ...SLIDES_DIGITAL_MARKETING, ...SLIDES_PUBLIC_SPEAKING };
 
+// New lessons written directly as slides are added after a course's existing lessons.
+const EXTRA_LESSONS: Record<string, Lesson[]> = { "digital-marketing-mastery": DIGITAL_MARKETING_EXTRA };
+// Course details that changed when lessons were added or rebuilt.
+const COURSE_PATCH: Record<string, Partial<CuratedCourse>> = { "digital-marketing-mastery": { hours: "About 3 hours" } };
+
 export const CURATED_COURSES: CuratedCourse[] = RAW_COURSES.map((c) => ({
   ...c,
-  lessons: c.lessons.map((l) => (SLIDE_DATA[`${c.slug}/${l.id}`] ? { ...l, ...SLIDE_DATA[`${c.slug}/${l.id}`] } : l)),
+  ...(COURSE_PATCH[c.slug] || {}),
+  lessons: [...c.lessons, ...(EXTRA_LESSONS[c.slug] || [])].map((l) => (SLIDE_DATA[`${c.slug}/${l.id}`] ? { ...l, ...SLIDE_DATA[`${c.slug}/${l.id}`] } : l)),
 }));
 
 export function getCourseBySlug(slug: string): CuratedCourse | undefined {
