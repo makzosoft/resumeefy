@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { MARK_OG, MARK_OG_SIZE } from "@/lib/assets";
-import { getBlogPostBySlug } from "@/lib/data";
+import { getPost } from "@/lib/blog";
 
 export const alt = "Resumeefy career blog";
 export const size = { width: 1200, height: 630 };
@@ -9,9 +9,9 @@ export const contentType = "image/png";
 // Each article gets its own preview card with its title.
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = await getBlogPostBySlug(slug).catch(() => null);
-  const title = String((post as { title?: string } | null)?.title || "Career advice that gets you hired").slice(0, 110);
-  const topic = String((post as { topic?: string } | null)?.topic || "Career blog").slice(0, 30);
+  const post = getPost(slug);
+  const title = String(post?.title || "Career advice that gets you hired").slice(0, 110);
+  const topic = String(post?.category || "Career blog").slice(0, 30);
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "64px 72px", background: "linear-gradient(135deg,#0A2FCC 0%,#061c85 100%)", position: "relative", overflow: "hidden", fontFamily: "sans-serif" }}>
